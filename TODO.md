@@ -17,6 +17,16 @@
 - [ ] 实现插补算法（直线插补 / 圆弧插补），在上位机界面上画出对应图形预览
 - [ ] 轨迹点经逆运动学解算后通过串口下发至 STM32
 
+### 2.1 Gazebo 仿真中的上位机通信 ✅
+
+- [x] 文本协议设计（与 STM32 固件统一）：`auto` / `zero` / `shape` / `move_j` / `stop` / `pos` / `status`
+- [x] arm_controller 节点 — TCP Server (port 9000) + 协议解析 + IK 解算 + JointTrajectory 发布
+- [x] arm_cli — Python 交互式 CLI 控制脚本
+- [x] arm_host.m — MATLAB 上位机 TCP 通信脚本
+- [x] DH ↔ URDF 关节角偏移转换（`_dh_to_urdf` / `_urdf_to_dh`）
+- [x] RViz Marker 路径可视化（LINE_STRIP + SPHERE_LIST + 末端 SPHERE）
+- [ ] 在 ROS2/Gazebo 环境中实物测试（需要 ROS2 安装）
+
 ## 3. 软硬件通讯及连接方式
 
 - [ ] 重新绘制系统架构图（开题阶段架构图的升级版）

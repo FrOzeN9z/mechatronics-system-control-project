@@ -10,6 +10,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **核心目标**：呈现效果惊艳、技术概念正确，代码清晰易懂，不追求工业级复杂度。
 
+## 用户配置与偏好
+
+- **上位机**：MATLAB，运行在另一台 Windows 电脑上
+- **Gazebo 仿真目标**：完整的交互式仿真 — 能跑、能演示打印轨迹、可通过上位机控制
+- **控制方式**：交互式 — 仿真启动后，上位机通过 TCP Socket 下发文本协议命令控制机械臂走预设形状或自定义路径
+- **通信机制**：仿真和真机用同一套文本协议，上位机只需切换传输层（真机：串口，仿真：TCP Socket）
+- **语言**：中文
+
 ## 项目结构
 
 ```
@@ -17,21 +25,32 @@ control of mechnisim/
 ├── pra_2/                # SolidWorks 3D 模型（零件 + 装配体）
 │   └── stl/              #   导出 STL 准备区（见 README.md）
 ├── print_arm/            # 代码主体
-│   ├── sim/              #   ★ 仿真系统（新增）
+│   ├── sim/              #   ★ 仿真系统（Python + vedo）
 │   │   ├── kinematics.py #      运动学核心
 │   │   ├── robot_3d_view.py #   3D 渲染
 │   │   ├── control_panel.py #   操控面板
 │   │   └── run_sim.py    #      启动入口
 │   ├── robot/            #   STM32F407 固件 (FreeRTOS + 运动学 + CAN)
-│   ├── print_host/       #   PySide6 图形上位机
+│   ├── print_host/       #   PySide6 图形上位机（备用）
 │   ├── arm_motion/       #   运动执行库 + 串口客户端
 │   ├── fdm_host/         #   串口通信教学示例
 │   ├── slicer_profiles/  #   切片工艺配置
 │   ├── gzkj.py           #   工作空间蒙特卡洛可视化
 │   └── 静态力矩.py        #   关节力矩估算
+├── gazebo_sim/           #   ★ Gazebo ROS2 仿真（新增，当前主力）
+│   └── src/print_arm_gazebo/
+│       ├── print_arm_gazebo/
+│       │   ├── kinematics.py    #   DH 运动学库 (FK/IK/插补)
+│       │   ├── path_planner.py  #   路径生成器 (方形/圆形/多边形)
+│       │   └── arm_controller.py #  主控节点 (待实现)
+│       ├── urdf/
+│       │   └── print_arm.urdf.xacro  # 6-DOF 机器人模型
+│       ├── launch/              #   ROS2 launch 文件
+│       ├── config/              #   ros2_control + RViz 配置
+│       └── scripts/             #   测试 / 交互控制脚本
 ├── firmware/             # 其他固件
 │   └── 51_examples/      #   51 单片机入门例程
-├── matlab/               # MATLAB 文件
+├── matlab/               # MATLAB 文件（上位机）
 ├── 开题/                 # 开题文档（原理/计算/方案/参考资料）
 ├── CLAUDE.md
 └── TODO.md
@@ -73,10 +92,16 @@ python -m print_host
 
 ## 当前工作重点
 
-详见 `TODO.md`。
-- ✅ 仿真系统已搭建完成（`print_arm/sim/`），可运行 `python3 run_sim.py` 启动
-- 待做：SolidWorks 导出 STL → `pra_2/stl/`，替换占位几何体
-- 下一阶段：上位机制作（TODO 第 2 项）、软硬件通讯架构（TODO 第 3 项）
+**正在做**：Gazebo ROS2 仿真（`gazebo_sim/`）— 完整的交互式机械臂仿真环境
+- 上位机：MATLAB（另一台 Windows 电脑），通过 TCP Socket + 文本协议控制
+- 仿真端：ros2_bridge 节点 — 文本协议解析 → IK 解算 → JointTrajectory → Gazebo
+- 通信协议：仿真与真机 STM32 统一文本协议，上位机只需切换传输层
+
+**已完成的项目里程碑**：详见 `TODO.md`。
+- ✅ Python + vedo 3D 仿真系统（`print_arm/sim/`），可运行 `python3 run_sim.py` 启动
+- ✅ PySide6 上位机（`print_arm/print_host/`），G-code 加载、2D 预览、串口通信
+- 待做：SolidWorks 导出 STL → `pra_2/stl/`，替换占位几何体（手动）
+- 下一阶段：上位机（MATLAB）制作（TODO 第 2 项）、软硬件通讯架构（TODO 第 3 项）
 
 ## 仿真系统实现总结
 

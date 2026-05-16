@@ -1,0 +1,349 @@
+<?xml version="1.0"?>
+<!--
+  6-DOF Robot Arm URDF
+  =====================
+  Converted from Standard DH parameters used in the C firmware.
+
+  DH → URDF conversion (at θ = 0):
+    xyz = [a, 0, d]   (meters)
+    rpy = [α, 0, 0]   (radians)
+
+  Placeholder geometry only — replace with STL meshes when available.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="print_arm">
+
+  <xacro:include filename="materials.xacro"/>
+
+  <!-- =========================================================================
+       Parametric constants (meters / radians / kg)
+       ========================================================================= -->
+  <xacro:property name="LINK1_LEN" value="0.12"/>
+  <xacro:property name="LINK2_LEN" value="0.25"/>
+  <xacro:property name="LINK3_LEN" value="0.08"/>
+  <xacro:property name="LINK4_LEN" value="0.22"/>
+  <xacro:property name="LINK5_LEN" value="0.06"/>
+  <xacro:property name="LINK6_LEN" value="0.12"/>
+
+  <xacro:property name="DH_A2" value="0.2"/>
+  <xacro:property name="DH_A4" value="0.04763"/>
+  <xacro:property name="DH_D4" value="-0.1845"/>
+
+  <!-- =========================================================================
+       BASE_LINK — fixed to world
+       ========================================================================= -->
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.001"/>
+      <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.01" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.15 0.15 0.02"/>
+      </geometry>
+      <material name="dark_grey"/>
+      <!-- TODO: replace with <mesh filename="package://print_arm_gazebo/meshes/base_link.stl"/> -->
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.01" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.15 0.15 0.02"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- =========================================================================
+       JOINT 1 — azimuth (waist rotation)
+       ========================================================================= -->
+  <joint name="joint1" type="revolute">
+    <parent link="base_link"/>
+    <child link="link1"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="100" velocity="1.0" lower="-3.1416" upper="3.1416"/>
+    <dynamics damping="0.5" friction="0.2"/>
+  </joint>
+
+  <link name="link1">
+    <inertial>
+      <origin xyz="0 0 ${LINK1_LEN/2}" rpy="0 0 0"/>
+      <mass value="2.534"/>
+      <inertia ixx="0.00462" ixy="0" ixz="0" iyy="0.00462" iyz="0" izz="0.00317"/>
+    </inertial>
+    <visual>
+      <!-- Vertical column — extends upward from joint1 origin -->
+      <origin xyz="0 0 ${LINK1_LEN/2}" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.05" length="${LINK1_LEN}"/>
+      </geometry>
+      <material name="red"/>
+      <!-- TODO: replace with <mesh filename="package://print_arm_gazebo/meshes/link1.stl"/> -->
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${LINK1_LEN/2}" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.05" length="${LINK1_LEN}"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- =========================================================================
+       JOINT 2 — shoulder pitch
+       rpy=[π/2, 0, 0]: child Z points in parent -Y direction
+       ========================================================================= -->
+  <joint name="joint2" type="revolute">
+    <parent link="link1"/>
+    <child link="link2"/>
+    <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="100" velocity="1.0" lower="1.57" upper="3.14"/>
+    <dynamics damping="0.5" friction="0.2"/>
+  </joint>
+
+  <link name="link2">
+    <inertial>
+      <origin xyz="${LINK2_LEN/2}" rpy="0 0 0"/>
+      <mass value="1.693"/>
+      <inertia ixx="0.00102" ixy="0" ixz="0" iyy="0.00933" iyz="0" izz="0.00933"/>
+    </inertial>
+    <visual>
+      <!-- Upper arm — extends along link2 X axis toward joint3 -->
+      <origin xyz="${LINK2_LEN/2} 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="${LINK2_LEN} 0.06 0.06"/>
+      </geometry>
+      <material name="orange"/>
+      <!-- TODO: replace with <mesh filename="package://print_arm_gazebo/meshes/link2.stl"/> -->
+    </visual>
+    <collision>
+      <origin xyz="${LINK2_LEN/2} 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="${LINK2_LEN} 0.06 0.06"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- =========================================================================
+       JOINT 3 — elbow pitch
+       rpy=[π, 0, 0]: child Z points in parent -Z direction
+       ========================================================================= -->
+  <joint name="joint3" type="revolute">
+    <parent link="link2"/>
+    <child link="link3"/>
+    <origin xyz="${DH_A2} 0 0" rpy="3.1416 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="100" velocity="1.0" lower="-1.57" upper="1.57"/>
+    <dynamics damping="0.5" friction="0.2"/>
+  </joint>
+
+  <link name="link3">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.201"/>
+      <inertia ixx="0.000084" ixy="0" ixz="0" iyy="0.000149" iyz="0" izz="0.000149"/>
+    </inertial>
+    <visual>
+      <!-- Elbow joint — small centred block -->
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="${LINK3_LEN} 0.05 0.05"/>
+      </geometry>
+      <material name="yellow"/>
+      <!-- TODO: replace with <mesh filename="package://print_arm_gazebo/meshes/link3.stl"/> -->
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="${LINK3_LEN} 0.05 0.05"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- =========================================================================
+       JOINT 4 — forearm rotation
+       rpy=[-π/2, 0, 0]: child Z points in parent Y direction
+       ========================================================================= -->
+  <joint name="joint4" type="revolute">
+    <parent link="link3"/>
+    <child link="link4"/>
+    <origin xyz="${DH_A4} 0 ${DH_D4}" rpy="-1.5708 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="100" velocity="2.0" lower="-1.57" upper="1.57"/>
+    <dynamics damping="0.5" friction="0.2"/>
+  </joint>
+
+  <link name="link4">
+    <inertial>
+      <origin xyz="${LINK4_LEN/2} 0 0" rpy="0 0 0"/>
+      <mass value="0.464"/>
+      <inertia ixx="0.000193" ixy="0" ixz="0" iyy="0.00197" iyz="0" izz="0.00197"/>
+    </inertial>
+    <visual>
+      <!-- Forearm — extends along link4 X axis toward joint5 -->
+      <origin xyz="${LINK4_LEN/2} 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="${LINK4_LEN} 0.05 0.05"/>
+      </geometry>
+      <material name="green"/>
+      <!-- TODO: replace with <mesh filename="package://print_arm_gazebo/meshes/link4.stl"/> -->
+    </visual>
+    <collision>
+      <origin xyz="${LINK4_LEN/2} 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="${LINK4_LEN} 0.05 0.05"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- =========================================================================
+       JOINT 5 — wrist pitch
+       rpy=[π/2, 0, 0]: child Z points in parent -Y direction
+       ========================================================================= -->
+  <joint name="joint5" type="revolute">
+    <parent link="link4"/>
+    <child link="link5"/>
+    <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="50" velocity="2.0" lower="0.0" upper="1.57"/>
+    <dynamics damping="0.3" friction="0.1"/>
+  </joint>
+
+  <link name="link5">
+    <inertial>
+      <origin xyz="0 0 ${LINK5_LEN/2}" rpy="0 0 0"/>
+      <mass value="0.259"/>
+      <inertia ixx="0.000136" ixy="0" ixz="0" iyy="0.000136" iyz="0" izz="0.000117"/>
+    </inertial>
+    <visual>
+      <!-- Wrist pitch — short cylinder -->
+      <origin xyz="0 0 ${LINK5_LEN/2}" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.03" length="${LINK5_LEN}"/>
+      </geometry>
+      <material name="blue"/>
+      <!-- TODO: replace with <mesh filename="package://print_arm_gazebo/meshes/link5.stl"/> -->
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${LINK5_LEN/2}" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.03" length="${LINK5_LEN}"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- =========================================================================
+       JOINT 6 — wrist roll (end-effector rotation)
+       rpy=[π/2, 0, 0]: child Z points in parent -Y direction
+       ========================================================================= -->
+  <joint name="joint6" type="revolute">
+    <parent link="link5"/>
+    <child link="link6"/>
+    <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="50" velocity="2.0" lower="-3.1416" upper="3.1416"/>
+    <dynamics damping="0.3" friction="0.1"/>
+  </joint>
+
+  <link name="link6">
+    <inertial>
+      <origin xyz="0 0 ${LINK6_LEN/2}" rpy="0 0 0"/>
+      <mass value="0.214"/>
+      <inertia ixx="0.000290" ixy="0" ixz="0" iyy="0.000290" iyz="0" izz="0.000067"/>
+    </inertial>
+    <visual>
+      <!-- End effector / extruder — long thin cylinder -->
+      <origin xyz="0 0 ${LINK6_LEN/2}" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.025" length="${LINK6_LEN}"/>
+      </geometry>
+      <material name="purple"/>
+      <!-- TODO: replace with <mesh filename="package://print_arm_gazebo/meshes/link6.stl"/> -->
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${LINK6_LEN/2}" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.025" length="${LINK6_LEN}"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- =========================================================================
+       Gazebo link damping (prevents numerical instability)
+       ========================================================================= -->
+  <gazebo reference="base_link">
+    <material>Gazebo/DarkGrey</material>
+    <turnGravityOff>false</turnGravityOff>
+  </gazebo>
+  <gazebo reference="link1">
+    <material>Gazebo/Red</material>
+    <turnGravityOff>false</turnGravityOff>
+  </gazebo>
+  <gazebo reference="link2">
+    <material>Gazebo/Orange</material>
+    <turnGravityOff>false</turnGravityOff>
+  </gazebo>
+  <gazebo reference="link3">
+    <material>Gazebo/Yellow</material>
+    <turnGravityOff>false</turnGravityOff>
+  </gazebo>
+  <gazebo reference="link4">
+    <material>Gazebo/Green</material>
+    <turnGravityOff>false</turnGravityOff>
+  </gazebo>
+  <gazebo reference="link5">
+    <material>Gazebo/Blue</material>
+    <turnGravityOff>false</turnGravityOff>
+  </gazebo>
+  <gazebo reference="link6">
+    <material>Gazebo/Purple</material>
+    <turnGravityOff>false</turnGravityOff>
+  </gazebo>
+
+  <!-- =========================================================================
+       ros2_control plugin for Gazebo
+       ========================================================================= -->
+  <gazebo>
+    <plugin filename="libgazebo_ros2_control.so" name="gazebo_ros2_control">
+      <robot_param>robot_description</robot_param>
+      <robot_param_node>robot_state_publisher</robot_param_node>
+    </plugin>
+  </gazebo>
+
+  <ros2_control name="gazebo_system" type="system">
+    <hardware>
+      <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+    </hardware>
+    <joint name="joint1">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint2">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint3">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint4">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint5">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint6">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
+</robot>
