@@ -19,8 +19,12 @@ setup(
         ]),
         ('share/' + package_name + '/config', [
             'config/ros2_control.yaml',
+            'config/rviz_config.rviz',
         ]),
         ('share/' + package_name + '/meshes', []),
+        ('lib/' + package_name, [
+            'scripts/test_move.py',
+        ]),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
